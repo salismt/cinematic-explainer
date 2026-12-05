@@ -1,8 +1,8 @@
 {
   "name": "cinematic-explainer",
   "displayName": "Cinematic Explainer",
-  "version": "0.1.0",
-  "description": "Turn any content (an article, a report, notes, a process) into a short cinematic explainer film: ray-marched 3D places, a running counter, captions, equations, narration and synthesised sound, as one HTML page and an MP4. No Blender, no models: every scene is a signed-distance field drawn on the GPU.",
+  "version": "0.2.0",
+  "description": "Turn any content (an article, a report, notes, a process) into a short cinematic explainer film: ray-marched 3D places with a running counter, or a question-led explainer with floating objects, pinned callouts and counting numbers; captions, narration and synthesised sound, as one HTML page and an MP4. No Blender, no models: every scene is a signed-distance field drawn on the GPU.",
   "author": {"name": "salismt", "url": "https://github.com/salismt"},
   "homepage": "https://github.com/salismt/cinematic-explainer",
   "repository": "https://github.com/salismt/cinematic-explainer",

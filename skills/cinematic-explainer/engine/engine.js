@@ -9,10 +9,12 @@
 /* ---------------- storyboard and look ---------------- */
 const SB = JSON.parse(document.getElementById('storyboard').textContent);
 const HEADLESS = !!window.__FILM_HEADLESS;
-const LOOK = Object.assign({bg:'#030405', text:'#eef1f6', dim:'#98a1b0', line:'#222730', accent:'#ffb347', accentText:'#ffc46b'}, SB.look || {});
+/* look.preset is resolved into look by build.mjs; captions: panel | subtitle | none, hud: panel | label | none */
+const LOOK = Object.assign({bg:'#030405', text:'#eef1f6', dim:'#98a1b0', line:'#222730', accent:'#ffb347', accentText:'#ffc46b', captions:'panel', hud:'panel'}, SB.look || {});
 const GRADE = Object.assign({exposure:1, bloom:.35, threshold:1, contrast:1.05, saturation:1.03, vignette:.3, grain:.035, ca:.0016, tint:[1,1,1]}, (SB.look && SB.look.grade) || {});
-const ARCH = {};
-const Film = window.Film = {archetype(name, def){ ARCH[name] = def; }, kit:{}};
+const ARCH = {}, OVER = {};
+/* Film.overlay(name, draw): draw(L, o, x) paints one beat overlay `o` on the text layer; see engine/overlays/. */
+const Film = window.Film = {archetype(name, def){ ARCH[name] = def; }, overlay(name, draw){ OVER[name] = draw; }, kit:{}};
 
 /* ---------------- small maths ---------------- */
 const sat = x => x < 0 ? 0 : x > 1 ? 1 : x;
@@ -378,6 +380,12 @@ function drawHUD(L, s, show) {
   const a = sat((s.t - s.sc._trDur * .6) / 1.2);
   if (a <= .002) return;
   const label = (s.sc.place || '').toUpperCase(), ctr = counterAt(s.T);
+  if (LOOK.hud === 'none') return;
+  if (LOOK.hud === 'label') {   // a bare tracked label top-left, the counter small beneath it
+    L.put(label, 60, 76, {kind: 'mono', size: 19, track: .2, color: LOOK.text, t: 99, out: 1 - a});
+    if (ctr) L.put(ctr, 60, 108, {kind: 'mono', size: 19, track: .08, color: LOOK.dim, t: 99, out: 1 - a});
+    return;
+  }
   const w = Math.max(L.measure(label, 'mono', 19, .16), L.measure(ctr, 'mono', 38)) + 72;
   L.ctx.globalAlpha = a; L.panel(60, 62, w, ctr ? 104 : 56, .42); L.ctx.globalAlpha = 1;
   L.put(label, 96, 100, {kind: 'mono', size: 19, track: .16, color: LOOK.dim, t: 99, out: 1 - a});
@@ -393,6 +401,27 @@ function drawCaption(L, s, j) {
   L.panel(40, y0 - 29 - (eq ? 132 : 26), Math.max(w, eq ? 520 : 0) + 112, h + (eq ? 158 : 50), .74 * pa);
   if (eq) L.equation(eq, 96, y0 - 58, 72, LOOK.accentText, ease.out(sat((bt - .3) / 1.1)) * (1 - out));
   lines.forEach((l, k) => L.put(l, 96, y0 + k * lh, {kind: 'sans', size: 29, color: LOOK.text, t: bt - 1.1 - k * .35, by: 'word', stagger: .045, dur: .8, out}));
+}
+/* look.captions = 'subtitle': one centred line block at the bottom, no panel; the equation sits centred above it. */
+function drawSubtitle(L, s, j) {
+  const bt = s.bt(j); if (bt < 0) return;
+  const b = s.sc.beats[j], next = s.bt(j + 1), out = next > -1e8 ? sat(next / .4) : 0; if (out >= 1) return;
+  const lines = L.wrap(b.caption || '', 'sans', 30, 1400), lh = 30 * 1.4, y0 = 1080 - 70 - (lines.length - 1) * lh;
+  if (b.equation) L.equation(b.equation, 960 - L.measure(b.equation.replace(/[_^{}]/g, ''), 'eq', 60) / 2, y0 - 70, 60, LOOK.accentText, ease.out(sat((bt - .3) / 1.1)) * (1 - out));
+  lines.forEach((l, k) => L.put(l, 960, y0 + k * lh, {kind: 'sans', size: 30, color: LOOK.text, align: 'center', t: bt - .4 - k * .2, dur: .5, out, rise: 0}));
+}
+/* Beat overlays (callouts, stats, chips, cards...): each lives from its beat's start (+ delay) until the next beat,
+   or to the end of the scene with keep: true. x.project([x,y,z]) maps a world point to the 1920x1080 stage. */
+function drawOverlays(L, s, P, x) {
+  for (let j = 0; j < s.n; j++) {
+    const list = s.sc.beats[j].overlays; if (!list || s.bt(j) < 0) continue;
+    const next = s.bt(j + 1);
+    for (const o of list) {
+      const f = OVER[o.type]; if (!f) continue;
+      const out = o.keep || next < -1e8 ? sat((s.T - s.sc._end + .5) / .5) : sat(next / .4); if (out >= 1) continue;
+      f(L, o, Object.assign({}, x, {t: s.bt(j) - (o.delay || 0), out}));
+    }
+  }
 }
 
 /* ---------------- printed matter in the world (one shared atlas canvas per scene, optional) ---------------- */
@@ -559,11 +588,18 @@ function cameraFor(sc, def, P, s) {
 function renderScene(i, T, slot, outT, accumW) {
   const sc = SB.scenes[i], def = ARCH[sc.archetype], P = sc._P, s = sceneState(i, T), L = layers[slot];
   const grade = Object.assign({}, GRADE, def.grade || {}, sc.grade || {});
-  let src = sceneT;
+  let src = sceneT, project = () => null;
   if (def.kind === '2d') {
     pass(ARCHP[sc.archetype], Object.assign({uTime: s.t}, def.uniforms ? def.uniforms(P, s) : {}), sceneT);
   } else {
     const v = cameraFor(sc, def, P, s), c = cameraBasis(v), fog = def.fog ? def.fog(P, s) : [0, 0, 0, 0];
+    /* World point (or an archetype's named anchor) -> [x, y] on the 1920x1080 stage, or null when behind the camera. */
+    project = at => {
+      const p = typeof at === 'string' ? (def.anchor ? def.anchor(P, s, at) : null) : at; if (!p) return null;
+      const d = v3.sub(p, c.ro), m = c.m, z = d[0] * m[6] + d[1] * m[7] + d[2] * m[8]; if (z <= 1e-4) return null;
+      const qx = (d[0] * m[0] + d[1] * m[1] + d[2] * m[2]) / z / c.fov, qy = (d[0] * m[3] + d[1] * m[4] + d[2] * m[5]) / z / c.fov, L0 = layers[slot];
+      return [(W / 2 + qx * H - L0.ox) / L0.k, (H / 2 - qy * H - L0.oy) / L0.k];
+    };
     pass(ARCHP[sc.archetype], Object.assign({uTime: s.t, uRo: c.ro, uCam: c.m, uFov: c.fov, uFar: def.far || 80, uJit: HAL[frameN % 16], uFrame: frameN % 64, uFog: fog, tTex: SCENE_TEX[i] || compT}, def.uniforms ? def.uniforms(P, s) : {}), sceneT);
     const Hs = hist[slot]; const fresh = Hs.owner !== i; Hs.owner = i; Hs.n = fresh ? 1 : Hs.n + 1;
     pass(PR.acc, {tH: Hs.a, tC: sceneT, uW: fresh ? 1 : accumW === undefined ? .35 : accumW(Hs.n)}, Hs.b);
@@ -573,8 +609,10 @@ function renderScene(i, T, slot, outT, accumW) {
   L.begin();
   const show = def.hud !== false && sc.hud !== false;
   drawHUD(L, s, show);
-  if (def.draw) def.draw(L, P, s, {LOOK, ease, sat, mix, counterAt});
-  if (def.captions !== false) for (let j = 0; j < s.n; j++) drawCaption(L, s, j);
+  const X = {LOOK, ease, sat, mix, counterAt, project};
+  if (def.draw) def.draw(L, P, s, X);
+  drawOverlays(L, s, P, Object.assign({s, P}, X));
+  if (def.captions !== false && LOOK.captions !== 'none') for (let j = 0; j < s.n; j++) (LOOK.captions === 'subtitle' ? drawSubtitle : drawCaption)(L, s, j);
   L.flush();
   pass(PR.comp, {tA: src, uScrim: def.scrim !== undefined ? def.scrim : def.kind === '2d' ? 0 : 1}, compT);
   if (grade.bloom > 0) {

@@ -76,3 +76,10 @@ Draw no real brand, logo, product UI, person or face. Invent app names (`Ledger`
 - [ ] Each number in the narration is spoken as words and has a source.
 - [ ] Nothing illustrative is presented as measured.
 - [ ] No real brand or face is on screen.
+
+## The question format
+
+- Captions are subtitles (`look.preset: "diorama"`): one line, under 14 words, saying the beat's point. The narration carries the detail.
+- The words on screen are labels: a callout names a part in one or two words, a `stat` gives one number with its source, a `chip` states one fact. Write them as short noun phrases in sentence case; the overlays set them in capitals.
+- The narrator moves faster and keeps going: 170 to 200 words a minute (`voice.sayRate`), short sentences, one idea per beat. Ask the hook question once, out loud and in the headline, and answer it in the last scene in the same words.
+- Every mechanism names its price in plain words ("the catch is the cold"). That line is what keeps the film honest.

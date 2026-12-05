@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 // Usage: node build.mjs path/to/storyboard.json [--out dir]
-// Writes one self-contained index.html (engine + only the archetypes used + storyboard) and copies narration audio.
+// Writes one self-contained index.html (engine + only the archetypes and overlays used + storyboard) and copies narration audio.
 import {readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync} from 'node:fs';
 import {join, resolve, basename} from 'node:path';
-import {ENGINE, ARCH_DIR, loadStoryboard, validate} from './lib.mjs';
+import {ENGINE, ARCH_DIR, OVERLAY_DIR, loadStoryboard, validate, resolveLook, resolveProps} from './lib.mjs';
 
 const args = process.argv.slice(2);
 const path = args.find(a => !a.startsWith('--'));
@@ -20,8 +20,13 @@ for (const sc of sb.scenes) {
   const f = sc.custom ? resolve(dir, sc.custom) : join(ARCH_DIR, sc.archetype + '.js');
   if (!files.includes(f)) files.push(f);
 }
-// Copy narration audio and rewrite paths relative to the built page.
-const sbOut = JSON.parse(JSON.stringify(sb));
+for (const t of new Set(sb.scenes.flatMap(sc => sc.beats.flatMap(b => (b.overlays || []).map(o => o.type))))) {
+  const f = join(OVERLAY_DIR, t + '.js'); if (existsSync(f)) files.push(f);   // others come from customOverlays
+}
+for (const f of sb.customOverlays || []) files.push(resolve(dir, f));
+// Copy narration audio and rewrite paths relative to the built page; resolve the look preset and props.
+const sbOut = resolveProps(JSON.parse(JSON.stringify(sb)));
+sbOut.look = resolveLook(sb);
 let audio = 0;
 for (const sc of sbOut.scenes) for (const b of sc.beats) {
   if (!b.audio) continue;
@@ -30,7 +35,7 @@ for (const sc of sbOut.scenes) for (const b of sc.beats) {
   mkdirSync(join(out, 'audio'), {recursive: true});
   const name = basename(src); copyFileSync(src, join(out, 'audio', name)); b.audio = 'audio/' + name; audio++;
 }
-const look = Object.assign({bg: '#030405', text: '#eef1f6', dim: '#98a1b0', line: '#222730', accent: '#ffb347'}, sb.look || {});
+const look = Object.assign({bg: '#030405', text: '#eef1f6', dim: '#98a1b0', line: '#222730', accent: '#ffb347'}, sbOut.look);
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fill = {
   TITLE: esc(sb.title), ARIA: esc(`Film: ${sb.title}. ${sb.subtitle || ''}`.trim()),
@@ -41,4 +46,4 @@ const fill = {
 };
 const html = readFileSync(join(ENGINE, 'template.html'), 'utf8').replace(/\{\{([A-Z]+)\}\}/g, (m, k) => (k in fill ? fill[k] : m));
 writeFileSync(join(out, 'index.html'), html);
-console.log(`built ${join(out, 'index.html')} (${Math.round(html.length / 1024)} KB, ${files.length} archetype file(s), ${audio} audio file(s))`);
+console.log(`built ${join(out, 'index.html')} (${Math.round(html.length / 1024)} KB, ${files.length} archetype and overlay file(s), ${audio} audio file(s))`);

@@ -31,6 +31,23 @@ A fixed 1920×1080 stage scaled to the window. HUD top-left, caption bottom-left
 
 Text fades in by word (captions) or by line, with a stagger; the equation appears about 0.6 s before its caption.
 
+Two look fields change the text layout for the whole film:
+
+| Field | Values | Effect |
+|---|---|---|
+| `look.captions` | `panel` (default), `subtitle`, `none` | `panel` is the caption panel above. `subtitle` is one centred block of 30 px text at the bottom with no panel, and the equation centred above it. `none` draws no captions, so beats may leave `caption` out; overlays and narration carry the words. |
+| `look.hud` | `panel` (default), `label`, `none` | `label` is the place label as bare tracked white text top-left, with the counter small and dim beneath it. |
+
+Beat overlays (`overlays.md`) add pinned callouts, big numbers, fact chips, quote and list cards, and a headline. Keep the frame readable: at most three overlays on screen at once.
+
+## Presets (`look.preset`)
+
+A preset fills in every look field the storyboard leaves out, so `{"preset": "diorama", "accent": "#4fb3ff"}` keeps the rest of the preset and changes the accent. Presets live in `scripts/lib.mjs` (`LOOK_PRESETS`); add one there.
+
+| Preset | Look |
+|---|---|
+| `diorama` | warm near-black `#070403`, orange accent `#ff6a2b`, warm grey text; `captions: subtitle`, `hud: label`; bloom .5, vignette .38. Made for the `diorama` archetype and the question format. |
+
 ## Finish (`look.grade`, or `scene.grade` for one scene)
 
 | Key | Default | Notes |
@@ -57,9 +74,10 @@ Each archetype already sets sensible grade values; override only what a shot nee
 | Clinical and precise | cool white `#e8f4ff` with cyan `#7fdcff` for `accentText` | `saturation: .9`, `bloom: .2`, `grain: .02`, `ca: 0` | `slabs`, `macro` on `glass` or `metal`, `chart2d`; rooms `glass`, `machine` |
 | Urgent, high stakes | red `#ff5a4f` | `contrast: 1.12`, `vignette: .4` | `city`, `field` with `cluster`, `landscape` with `sky: night`; rooms `city`, `sub` cues on the turns |
 | Calm and natural | green `#9be37a` | `tint: [.97, 1, .96]`, `bloom: .3` | `landscape` with `sky: day` or `dawn`, `field` with `drift`; rooms `wind`, `water` |
+| Warm product render, one object explained | `preset: diorama` (orange `#ff6a2b`) | preset | `diorama` with overlays, `chart2d` for one curve; rooms `room`, `machine` |
 
 Whatever the mood, keep these:
 
-- One accent colour, used only for the hero and the explanation. Everything else stays cool.
+- One accent colour, used only for the hero and the explanation. Everything else stays cool (the `diorama` preset's warm background is the exception: there the objects stay neutral and only the hero glows).
 - Text stays light on the dark `bg`. The film has one dark look; a light-background theme is out of scope.
 - Check the accent against the bloom. A pale accent such as cool white blooms to a blank shape; lower the hero glow or the `bloom` if it does.

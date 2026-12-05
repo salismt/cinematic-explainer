@@ -1,5 +1,7 @@
 # Story
 
+This is the **journey** format, the default (`"format": "journey"`). For content that answers a puzzle (why something works, how it does more with less), use the **question** format in `story-question.md`. Each format is a reference doc plus a rules file in `scripts/formats/`; to add one, write both and import the rules in `scripts/lib.mjs`.
+
 ## The formula
 
 1. **A unit the audience can feel.** A blink, a heartbeat, a cup of coffee, a commute, a lifetime, a grain of sand. Open on it and promise that everything in the film fits inside it, or adds up to it.
