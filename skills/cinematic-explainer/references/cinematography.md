@@ -19,6 +19,8 @@ Rules of thumb:
 - **Never enter geometry.** A key inside a wall, pane or object fills the frame with a blurred surface. If a shot shows a soft, blown-out or black frame, check the keys against the scene's sizes first.
 - **Beat 2 is closer than beat 1.** Explain from close, establish from wide.
 
+In the question format the camera moves more often: a `diorama` scene of 4 to 6 short beats visits a different object or part on each beat through `params.shots` (`archetypes.md`), easing between them over 1.6 s. The rules above still hold within each move: slow, closer for the explanation, never inside an object, the subject clear of the subtitle at the bottom centre.
+
 ## Transitions (`scene.enter`)
 
 | Value | Feel | Sound |

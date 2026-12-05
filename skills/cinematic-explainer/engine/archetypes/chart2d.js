@@ -1,5 +1,6 @@
 /* chart2d: the lite scene for content with no physical place. Drawn crisp on the text layer over a dark lit field.
-   type line:     data {labels: [], series: [{name, values: [], color?}]}, unit, highlight (label index) on the last beat
+   type line:     data {labels: [], series: [{name, values: [], color?}]}, unit, highlight (label index) on the last beat,
+                  marker {from, to, dur?, label?}: a dot that slides along the first series (0..1 of its length) on the last beat
    type bar:      data {labels: [], values: []}, unit, highlight (bar index)
    type timeline: events [{at, label}], revealed across the beats; highlight (event index) in the accent
    type compare:  items [{label, value, unit?}] two or three big numbers; ratio (text) on the last beat
@@ -34,6 +35,13 @@ void main(){ vec2 q = (gl_FragCoord.xy - .5 * uRes) / uRes.y; vec3 c = vec3(.004
       const h = P.highlight; if (h >= 0 && hiOn > 0 && S[0]) { const v = S[0].values[h]; c.globalAlpha = hiOn; c.fillStyle = LOOK.accent; c.beginPath(); c.arc(X_(h), Y_(v), 11, 0, 7); c.fill();
         c.strokeStyle = LOOK.accent; c.setLineDash([6, 8]); c.beginPath(); c.moveTo(X_(h), Y_(v)); c.lineTo(X_(h), y1); c.stroke(); c.setLineDash([]); c.globalAlpha = 1;
         L.put(fmt(v), X_(h), Y_(v) - 30, {kind: 'mono', size: 30, color: LOOK.accentText, align: 'center', t: s.bt(last) - .6}); }
+      const mk = P.marker, ms = mk && S[0] && S[0].values;   // a dot that slides along the first series on the last beat, with drop lines to both axes
+      if (ms && ms.length > 1 && hiOn > 0) { const n = ms.length, f = sat(X.mix(mk.from ?? 0, mk.to ?? 1, ease.io(sat((s.bt(last) - .5) / (mk.dur || 3))))) * (n - 1), i0 = Math.min(n - 2, Math.floor(f));
+        const mx = X_(f), my = Y_(ms[i0] + (ms[i0 + 1] - ms[i0]) * (f - i0));
+        c.globalAlpha = hiOn; c.strokeStyle = LOOK.dim; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x0, my); c.lineTo(mx, my); c.lineTo(mx, y1); c.stroke();
+        c.fillStyle = LOOK.accent; c.globalAlpha = .25 * hiOn; c.beginPath(); c.arc(mx, my, 26, 0, 7); c.fill();
+        c.globalAlpha = hiOn; c.fillStyle = LOOK.text; c.beginPath(); c.arc(mx, my, 10, 0, 7); c.fill(); c.globalAlpha = 1;
+        if (mk.label) L.put(mk.label, mx + 24, my - 24, {kind: 'mono', size: 20, color: LOOK.accentText, t: s.bt(last) - .8}); }
     } else if (P.type === 'bar') {
       const vals = P.data.values || [], labels = P.data.labels || [], hi = Math.max(...vals) * 1.1 || 1, n = vals.length, bw = (x1 - x0) / n;
       vals.forEach((v, i) => { const g = ease.out(sat(grow * n * 1.3 - i * .3)), h = (y1 - y0) * v / hi * g, isH = i === P.highlight && hiOn > 0;

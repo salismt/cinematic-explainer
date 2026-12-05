@@ -67,7 +67,20 @@ A crisp chart on a dark lit field, for content with no physical place. At most t
 - `type: "bar"`: `data: {labels: [], values: []}`, `unit`, `highlight` (bar index).
 - `type: "timeline"`: `events: [{at, label}]` revealed across the beats, `highlight`.
 - `type: "compare"`: `items: [{label, value, unit?}]` (two or three big numbers), `highlight`, `ratio` (text shown on the last beat).
+- `marker` (line only): `{from, to, dur?, label?}`: on the last beat a dot slides along the first series from `from` to `to` (0 to 1 of its length), with drop lines to both axes.
 Every number drawn here needs a source on the scene's beats.
+
+## diorama (3D, free units)
+
+Clean objects floating on a warm dark void, lit like a product render. Chips, devices, machines, tokens, appliances, and the props for an analogy (a sponge, a bucket, a queue of blocks). The workhorse of the question format; pair it with `look.preset: "diorama"` and beat overlays.
+Params:
+- `objects`: `[{id, parts | prop, pos, rot, scale, show, glow, beat}]`. `rot` is degrees about the vertical axis; `show: false` hides it until a beat shows it; `glow` (0 to 1) lights the parts marked `lit` (all parts when none is marked); `beat` holds per-beat changes, keyed by beat number: `{"2": {"pos": [1, 0, 0], "rot": 30, "scale": 1.2, "show": true, "glow": 1}}`, eased over 1.2 s.
+- A part: `{type: box|cyl|sphere|capsule|torus, pos, size (half-extents), mat: plastic|metal|glossy|emissive, color, rough, round, rot, repeat: [nx, stepX, nz, stepZ], lit}`. `pos` of a repeated part is the centre of the run.
+- `flows`: `[{path: [[x, y, z], ...], color, count, speed, size, beats: [2, 3]}]`: glowing dots running along a path, on the listed beats (all when omitted).
+- `view`: `{target, dist, yaw, pitch, fov}`; `target` can be an object id. `shots`: per-beat camera changes keyed by beat number, eased over 1.6 s, so one scene can visit several objects. `spin` (degrees per second), `aper`, `background`, `rim`, `light`, `dust`.
+- At most 24 parts and 16 flow dots per scene.
+Anchors for overlays: an object id (`"pump"`) is the top of the object; `"pump.2"` is the top of its third part.
+Cameras: `orbit` (default, slow turn), `push` (slow move in), `static`.
 
 ## Custom scenes
 
@@ -84,7 +97,8 @@ Film.archetype('name', {
   camera(P, s, preset) { return {ro, ta, fov, roll, focus, aper}; },  // Film.kit.fly(keys, u, t) does the spline
   fog(P, s) { return [r, g, b, density]; },
   texture(ctx, P, X) {},   // optional: draw on a 1024x1024 canvas once; sample it in GLSL as tTex
-  draw(L, P, s, X) {},     // optional: text and 2D drawing on the text layer (see chart2d.js)
+  draw(L, P, s, X) {},     // optional: text and 2D drawing on the text layer (see chart2d.js); X.project([x,y,z]) gives stage pixels
+  anchor(P, s, name) {},   // optional: world point for an overlay's `at` given as a name (see diorama.js)
   grade: {...}, hud: true, captions: true, scrim: 1,
 });
 ```
