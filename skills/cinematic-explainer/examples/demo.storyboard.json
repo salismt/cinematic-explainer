@@ -1,0 +1,77 @@
+{
+  "title": "Press Send",
+  "subtitle": "How far your words travel inside one heartbeat.",
+  "brief": {
+    "theme": "night-time infrastructure: server rooms, glass, the sea floor; amber marks the message",
+    "audience": "curious non-engineers who send messages every day and never think about where they go; watched as a shared link",
+    "message": "A message you send crosses half the planet in less time than one heartbeat.",
+    "duration": 120,
+    "voice": "calm documentary narrator, female, normal pace",
+    "references": []
+  },
+  "unit": {"label": "a heartbeat", "seconds": 0.8},
+  "counter": {"format": "clock", "start": 0},
+  "voice": {"tts": "buttery", "rate": 1, "say": "Samantha", "sayRate": 165},
+  "look": {"accent": "#ffb347"},
+  "scenes": [
+    {
+      "id": "open", "title": "A heartbeat", "archetype": "void-type", "room": "silence",
+      "beats": [
+        {"caption": "A resting heartbeat lasts under a second.", "narration": "Put a hand on your chest. A resting heartbeat lasts under one second.", "sources": ["aha"], "minDur": 5},
+        {"caption": "Light in glass can cross half the planet inside one.", "narration": "In that time, a message you send can cross half the planet. Let's follow it, slowed down.", "cue": "sub", "minDur": 6}
+      ]
+    },
+    {
+      "id": "room", "title": "The switch room", "place": "DATA CENTRE  ·  SWITCH ROOM", "archetype": "hall", "enter": "lid", "room": "server",
+      "camera": "dolly",
+      "params": {"pattern": "leds", "heroZ": 14, "heroSide": 1},
+      "beats": [
+        {"caption": "Your message leaves the phone as light and arrives here first:\nrows of switches that decide, hop by hop, where it goes next.", "narration": "Your message leaves your phone, and within a few hops it reaches a room like this. Rows of network switches, each deciding where the message should go next.", "counterTo": 0.0005},
+        {"caption": "In glass, light slows to about two thirds of its speed in air.\nEach millisecond still covers about 204 kilometres.", "equation": "v = c / n", "narration": "From here it travels as light in glass. Glass slows light down: the refractive index of fibre is about one point four seven. So light covers about two hundred and four kilometres every millisecond.", "sources": ["si", "fibre"], "cue": "bell", "counterTo": 0.001}
+      ]
+    },
+    {
+      "id": "optic", "title": "Into the glass", "place": "INSIDE ONE SWITCH  ·  OPTICAL MODULE", "archetype": "macro", "enter": "warp", "room": "machine",
+      "camera": "orbit",
+      "beats": [
+        {"caption": "A laser on a chip switches on and off billions of times a second,\nturning your words into pulses of light.", "narration": "Inside the switch, a tiny laser blinks on and off billions of times a second. Each blink is a piece of your message.", "sources": ["laser"], "counterTo": 0.0012},
+        {"caption": "The pulses enter a strand of glass thinner than a hair,\nand the long part of the trip begins.", "narration": "The pulses enter a strand of glass thinner than a human hair. Now the long part of the trip begins.", "cue": "beam", "counterTo": 0.0015}
+      ]
+    },
+    {
+      "id": "ocean", "title": "Under the ocean", "place": "SEA FLOOR  ·  SUBMARINE CABLES", "archetype": "network", "enter": "fade", "room": "space",
+      "camera": "orbit",
+      "beats": [
+        {"caption": "Almost all traffic between continents runs through cables on the sea floor.", "narration": "Between continents, almost all of the world's internet traffic runs through cables lying on the sea floor.", "sources": ["cables"], "counterTo": 0.03},
+        {"caption": "Half the planet is about 20,000 km of fibre.\nAt that speed the trip takes roughly a tenth of a second.", "equation": "t = d · n / c", "narration": "Half the planet is about twenty thousand kilometres. Distance, times the refractive index, over the speed of light: roughly a tenth of a second. That is the floor. No message through glass can beat it.", "sources": ["si", "fibre", "earth"], "cue": "pulse", "counterTo": 0.098}
+      ]
+    },
+    {
+      "id": "phone", "title": "Your phone", "place": "THE OTHER SIDE OF THE WORLD", "archetype": "tabletop", "enter": "fade", "room": "room",
+      "camera": "pullback",
+      "params": {
+        "screen": {"kind": "message", "title": "Messages", "messages": [{"from": "them", "text": "Did it go through?"}]},
+        "screen2": {"kind": "message", "title": "Messages", "messages": [{"from": "them", "text": "Did it go through?"}, {"from": "me", "text": "Already there."}]}
+      },
+      "beats": [
+        {"caption": "You do this many times a day without a thought.", "narration": "You do this many times a day, without a second thought.", "minDur": 5},
+        {"caption": "Press send, and your words are on a screen across the world.", "narration": "Press send, and your words light up a screen on the other side of the world.", "cue": "chime", "minDur": 6}
+      ]
+    },
+    {
+      "id": "close", "title": "Arrived", "archetype": "void-type", "enter": "lid", "room": "silence",
+      "beats": [
+        {"caption": "Your heart has not finished its beat.", "narration": "Your heart has not even finished its beat.", "minDur": 4},
+        {"caption": "Your words are already there.", "sub": "The trip fits inside one heartbeat about eight times.", "narration": "And your words are already on the other side of the world. The whole trip fits inside one heartbeat about eight times.", "sources": ["aha", "fibre", "earth"], "cue": "sub", "minDur": 6, "counterTo": 0.098}
+      ]
+    }
+  ],
+  "sources": [
+    {"id": "aha", "claim": "Normal resting heart rate is 60 to 100 beats per minute, so one beat lasts 0.6 to 1 second.", "cite": "American Heart Association, 'All About Heart Rate (Pulse)'", "url": "https://www.heart.org/en/health-topics/high-blood-pressure/the-facts-about-high-blood-pressure/all-about-heart-rate-pulse"},
+    {"id": "si", "claim": "The speed of light in vacuum is exactly 299,792,458 m/s.", "cite": "BIPM, The International System of Units (SI Brochure), 9th edition, 2019"},
+    {"id": "fibre", "claim": "Standard single-mode fibre has a group index of about 1.47, so light covers about 204 km per millisecond.", "cite": "Corning SMF-28 Ultra optical fibre product information sheet (group index of refraction)"},
+    {"id": "laser", "claim": "Optical transceivers modulate light at billions of symbols per second (for example 25 to 100 Gbaud lanes).", "cite": "IEEE 802.3 Ethernet standard, 100G and 400G optical physical layers"},
+    {"id": "cables", "claim": "Submarine cables carry the overwhelming majority (commonly cited as over 99%) of intercontinental data traffic.", "cite": "TeleGeography, Submarine Cable Frequently Asked Questions", "url": "https://www2.telegeography.com/submarine-cable-faqs-frequently-asked-questions"},
+    {"id": "earth", "claim": "Earth's equatorial circumference is about 40,075 km, so half is about 20,000 km.", "cite": "NASA Earth Fact Sheet", "url": "https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html"}
+  ]
+}

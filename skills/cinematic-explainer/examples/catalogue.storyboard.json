@@ -1,0 +1,65 @@
+{
+  "title": "Scene catalogue",
+  "subtitle": "One scene of every archetype, for checking a build and choosing scenes.",
+  "brief": {"theme": "engine test: every archetype in its default look", "audience": "whoever maintains this skill", "message": "Every scene type builds and renders.", "duration": 240, "voice": "none: narration is off", "references": []},
+  "unit": {"label": "a scene"},
+  "counter": {"format": "duration", "start": 0},
+  "voice": {"enabled": false},
+  "scenes": [
+    {"id": "voidtype", "title": "void-type", "archetype": "void-type", "beats": [
+      {"caption": "A statement, set large on black.", "minDur": 4},
+      {"caption": "Then a second line replaces it.", "sub": "With an optional smaller line beneath.", "minDur": 5}]},
+    {"id": "hall", "title": "hall", "place": "HALL  ·  ROWS OF UNITS", "archetype": "hall", "enter": "lid", "room": "server", "camera": "dolly", "beats": [
+      {"caption": "Rows of repeating units under ceiling lights.", "minDur": 7},
+      {"caption": "The hero unit takes the accent colour as focus pulls in.", "equation": "a_{n} = a · r^{n}", "minDur": 7}]},
+    {"id": "hallcells", "title": "hall (cells)", "place": "HALL  ·  CELLS PATTERN", "archetype": "hall", "enter": "fade", "room": "hum", "camera": "crane",
+     "params": {"pattern": "cells", "led1": "#ffd59a", "body": "#2b2622", "light": "#fff1dc", "floor": "polished", "density": 0.6}, "beats": [
+      {"caption": "The same hall as shelves, lockers or beds.", "minDur": 6},
+      {"caption": "Change the pattern, colours and floor.", "minDur": 6}]},
+    {"id": "macro", "title": "macro", "place": "MACRO  ·  HERO OBJECT", "archetype": "macro", "enter": "warp", "room": "machine", "beats": [
+      {"caption": "A hero object built from parts, shot close.", "minDur": 7},
+      {"caption": "A signal travels along the path in the accent colour.", "equation": "t = t_{in} + t_{out}", "minDur": 8}]},
+    {"id": "landscape", "title": "landscape", "place": "LANDSCAPE  ·  TOWER AT BLUE HOUR", "archetype": "landscape", "enter": "fade", "room": "wind", "beats": [
+      {"caption": "Open ground, one structure, a sky by time of day.", "minDur": 8},
+      {"caption": "A beam leaves for the horizon with a packet riding it.", "equation": "t = d · n / c", "minDur": 8}]},
+    {"id": "slabs", "title": "slabs", "place": "SLABS  ·  DATA AS GLASS", "archetype": "slabs", "enter": "warp", "room": "glass", "beats": [
+      {"caption": "Each pane is one item, queued in its column.", "minDur": 7},
+      {"caption": "Ours is amber. The panes ahead of it drain away.", "minDur": 9}]},
+    {"id": "network", "title": "network", "place": "NETWORK  ·  GLOBE", "archetype": "network", "enter": "fade", "room": "space", "beats": [
+      {"caption": "Nodes and arcs with traffic on every route.", "minDur": 7},
+      {"caption": "One path lights up and a pulse rides it.", "minDur": 8}]},
+    {"id": "networkplane", "title": "network (plane)", "place": "NETWORK  ·  PLANE", "archetype": "network", "enter": "fade", "room": "hum",
+     "params": {"shape": "plane", "nodes": [{"at": [-8, -4]}, {"at": [-3, 3]}, {"at": [2, -2]}, {"at": [7, 4]}, {"at": [5, -6]}, {"at": [-6, 6]}], "edges": [[0, 1], [1, 2], [2, 3], [2, 4], [5, 1], [0, 2]], "path": [0, 1, 2], "hero": 3}, "beats": [
+      {"caption": "The same idea on a flat map.", "minDur": 6},
+      {"caption": "Routes, supply chains, referrals.", "minDur": 6}]},
+    {"id": "city", "title": "city", "place": "CITY  ·  NIGHT", "archetype": "city", "enter": "fade", "room": "city", "beats": [
+      {"caption": "Many places at once: blocks, windows, traffic.", "minDur": 8},
+      {"caption": "The hero building warms to the accent.", "minDur": 7}]},
+    {"id": "field", "title": "field", "place": "FIELD  ·  PARTICLES", "archetype": "field", "enter": "fade", "room": "space", "beats": [
+      {"caption": "Many individuals, drifting.", "minDur": 6},
+      {"caption": "They gather around attractors; one is ours.", "minDur": 7}]},
+    {"id": "chartline", "title": "chart2d line", "place": "CHART  ·  LINE", "archetype": "chart2d", "enter": "fade", "room": "room",
+     "params": {"type": "line", "data": {"labels": ["Q1", "Q2", "Q3", "Q4", "Q5", "Q6", "Q7", "Q8"], "series": [{"name": "series A", "values": [3, 4, 4.5, 6, 6.5, 8, 9.5, 12]}, {"name": "series B", "values": [2, 2.5, 3, 3, 3.5, 4, 4, 4.5]}]}, "highlight": 6}, "beats": [
+      {"caption": "A line draws itself on.", "minDur": 6},
+      {"caption": "Then one point is called out.", "minDur": 6}]},
+    {"id": "chartbar", "title": "chart2d bar", "place": "CHART  ·  BAR", "archetype": "chart2d", "enter": "fade",
+     "params": {"type": "bar", "data": {"labels": ["A", "B", "C", "D", "E"], "values": [12, 30, 18, 44, 25]}, "highlight": 3}, "beats": [
+      {"caption": "Bars grow in turn.", "minDur": 6}, {"caption": "The one that matters turns amber.", "minDur": 5}]},
+    {"id": "charttimeline", "title": "chart2d timeline", "place": "CHART  ·  TIMELINE", "archetype": "chart2d", "enter": "fade",
+     "params": {"type": "timeline", "events": [{"at": 1960, "label": "first"}, {"at": 1975, "label": "second"}, {"at": 1990, "label": "third"}, {"at": 2005, "label": "fourth"}, {"at": 2020, "label": "fifth"}], "highlight": 4}, "beats": [
+      {"caption": "Events appear along the line.", "minDur": 6}, {"caption": "The last one is ours.", "minDur": 5}]},
+    {"id": "chartcompare", "title": "chart2d compare", "place": "CHART  ·  COMPARE", "archetype": "chart2d", "enter": "fade",
+     "params": {"type": "compare", "items": [{"label": "BEFORE", "value": "6.5", "unit": "ms"}, {"label": "AFTER", "value": "3.9", "unit": "ms"}], "highlight": 1, "ratio": "about forty percent faster"}, "beats": [
+      {"caption": "Two numbers side by side.", "minDur": 6}, {"caption": "Then the ratio.", "minDur": 5}]},
+    {"id": "tabletop", "title": "tabletop", "place": "YOUR KITCHEN", "archetype": "tabletop", "enter": "fade", "room": "room",
+     "params": {"screen2": {"kind": "app", "app": "Ledger", "title": "Portfolio", "value": "$12,480.22", "delta": "+0.04", "sub": "Today", "rows": [["Cash", "$1,200.00"], ["Index fund", "$11,280.22"]], "button": "Buy"}}, "beats": [
+      {"caption": "The you scene: a device on a table in morning light.", "minDur": 7},
+      {"caption": "The screen can change between beats.", "minDur": 7}]},
+    {"id": "tablaptop", "title": "tabletop (laptop)", "place": "YOUR DESK", "archetype": "tabletop", "enter": "fade", "room": "room", "camera": "descend",
+     "params": {"device": "laptop", "screen": {"kind": "message", "title": "Messages", "messages": [{"from": "them", "text": "Did it go through?"}, {"from": "me", "text": "Already there."}]}}, "beats": [
+      {"caption": "A laptop with a message thread.", "minDur": 6}, {"caption": "Set the device to letter for a printed page.", "minDur": 5}]},
+    {"id": "close", "title": "close", "archetype": "void-type", "enter": "lid", "beats": [
+      {"caption": "And back to black.", "minDur": 4}]}
+  ],
+  "sources": []
+}

@@ -1,0 +1,16 @@
+{
+  "name": "cinematic-explainer-scripts",
+  "private": true,
+  "type": "module",
+  "description": "validate, narrate and build need only Node. shots and render need Playwright (and ffmpeg for render).",
+  "scripts": {
+    "validate": "node validate.mjs",
+    "narrate": "node narrate.mjs",
+    "build": "node build.mjs",
+    "shots": "node shots.mjs",
+    "render": "node render.mjs"
+  },
+  "dependencies": {
+    "playwright": "^1.50.0"
+  }
+}

@@ -1,0 +1,4 @@
+node_modules/
+.DS_Store
+skills/cinematic-explainer/examples/dist/
+skills/cinematic-explainer/examples/audio/

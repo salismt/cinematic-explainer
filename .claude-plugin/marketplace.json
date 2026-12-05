@@ -1,0 +1,14 @@
+{
+  "name": "cinematic-explainer",
+  "description": "The cinematic-explainer skill by salismt. All of salismt's skills: salismt/skills.",
+  "owner": {"name": "salismt", "url": "https://github.com/salismt"},
+  "plugins": [
+    {
+      "name": "cinematic-explainer",
+      "source": "./",
+      "description": "Turn any content into a short cinematic explainer film, as one HTML page and an MP4.",
+      "category": "productivity",
+      "tags": ["video", "explainer", "storytelling", "webgl", "narration"]
+    }
+  ]
+}
